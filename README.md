@@ -2,7 +2,8 @@
 
 Personal portfolio of **Mohit Yadav** — B.Tech IT student at PSIT Kanpur (2023–2027), AI Developer & Full-Stack Engineer, and aspiring founder of **S&M INDUSTRIES**.
 
-**Live Site:** https://2k23it2311549-droid.github.io/MYCOMPANY/
+**Live Site (Vercel):** https://my2004.vercel.app/  
+**GitHub Pages Mirror:** https://2k23it2311549-droid.github.io/MYCOMPANY/
 
 <p align="center">
   <img src="public/images/portfolio-qr.png" alt="Portfolio QR Code" width="180" />
