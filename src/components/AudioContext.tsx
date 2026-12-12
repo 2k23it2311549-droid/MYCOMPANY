@@ -24,7 +24,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
-  const [awaitingGesture, setAwaitingGesture] = useState(false);
   const userMutedRef = useRef(false);
 
   useEffect(() => {
@@ -48,11 +47,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         .play()
         .then(() => {
           setIsPlaying(true);
-          setAwaitingGesture(false);
           removeUnlockListeners();
         })
         .catch(() => {
-          setAwaitingGesture(true);
+          // Browser autoplay policy requires a user click/tap on first visit
         });
     };
 
@@ -61,7 +59,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (audio.paused) {
         tryPlay();
       } else {
-        setAwaitingGesture(false);
         removeUnlockListeners();
       }
     };
@@ -89,10 +86,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio
-        .play()
-        .then(() => setAwaitingGesture(false))
-        .catch(() => {});
+      audio.play().catch(() => {});
       return;
     }
 
@@ -101,17 +95,13 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio
-        .play()
-        .then(() => setAwaitingGesture(false))
-        .catch(() => {});
+      audio.play().catch(() => {});
       return;
     }
 
     userMutedRef.current = true;
     audio.muted = true;
     setIsMuted(true);
-    setAwaitingGesture(false);
   };
 
   return (
@@ -150,7 +140,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           {!isMuted ? (
             <>
               <Volume2 className="w-3.5 h-3.5 text-[#7C8FFF]" />
-              <span>{awaitingGesture ? "Tap anywhere · Sound On" : "Sound On"}</span>
+              <span>Sound On</span>
             </>
           ) : (
             <>
