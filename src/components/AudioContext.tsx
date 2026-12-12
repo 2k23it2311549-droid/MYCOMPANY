@@ -11,7 +11,7 @@ interface AudioContextValue {
 }
 
 const AudioContext = createContext<AudioContextValue>({
-  isPlaying: false,
+  isPlaying: true,
   isMuted: false,
   toggleMute: () => {},
 });
@@ -22,45 +22,56 @@ export function useAudioPlayer() {
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const userMutedRef = useRef(false);
 
   useEffect(() => {
-    const audio = new Audio(assetPath("/audio/theme.mp3"));
-    audio.loop = true;
+    const audio = audioRef.current;
+    if (!audio) return;
+
     audio.volume = 0.55;
-    audioRef.current = audio;
+    audio.muted = false;
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("touchstart", unlockOnGesture);
+      window.removeEventListener("click", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+    };
 
     const tryPlay = () => {
-      if (!audioRef.current) return;
-      audioRef.current
+      if (!audio || userMutedRef.current) return;
+      audio
         .play()
         .then(() => {
           setIsPlaying(true);
+          removeUnlockListeners();
         })
         .catch(() => {
-          // Browser blocked unmuted autoplay until first user gesture
-          setIsPlaying(false);
+          // Browser blocked unmuted autoplay; will unlock on first user interaction
         });
+    };
+
+    const unlockOnGesture = () => {
+      if (!audio || userMutedRef.current) return;
+      if (audio.paused) {
+        tryPlay();
+      } else {
+        removeUnlockListeners();
+      }
     };
 
     tryPlay();
 
-    const unlockOnGesture = () => {
-      if (!audioRef.current) return;
-      if (audioRef.current.paused && !audioRef.current.muted) {
-        tryPlay();
-      }
-    };
-
-    window.addEventListener("pointerdown", unlockOnGesture, { once: true });
-    window.addEventListener("keydown", unlockOnGesture, { once: true });
+    window.addEventListener("pointerdown", unlockOnGesture);
+    window.addEventListener("touchstart", unlockOnGesture);
+    window.addEventListener("click", unlockOnGesture);
+    window.addEventListener("keydown", unlockOnGesture);
 
     return () => {
-      window.removeEventListener("pointerdown", unlockOnGesture);
-      window.removeEventListener("keydown", unlockOnGesture);
+      removeUnlockListeners();
       audio.pause();
-      audioRef.current = null;
     };
   }, []);
 
@@ -68,34 +79,53 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (audio.paused) {
+    if (isMuted || userMutedRef.current) {
+      userMutedRef.current = false;
       audio.muted = false;
       setIsMuted(false);
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+      setIsPlaying(true);
+      audio.play().catch(() => {});
       return;
     }
 
-    const nextMuted = !audio.muted;
-    audio.muted = nextMuted;
-    setIsMuted(nextMuted);
+    if (audio.paused) {
+      // If browser had blocked autoplay and user clicked the button, start playing unmuted
+      userMutedRef.current = false;
+      audio.muted = false;
+      setIsMuted(false);
+      setIsPlaying(true);
+      audio.play().catch(() => {});
+      return;
+    }
+
+    userMutedRef.current = true;
+    audio.muted = true;
+    setIsMuted(true);
   };
 
   return (
     <AudioContext.Provider value={{ isPlaying, isMuted, toggleMute }}>
       {children}
 
+      <audio
+        ref={audioRef}
+        src={assetPath("/audio/theme.mp3")}
+        autoPlay
+        loop
+        playsInline
+        preload="auto"
+        className="hidden"
+      />
+
       {/* Persistent Floating Miniature Mohit Disc & Mute Toggle */}
       <button
         onClick={toggleMute}
-        aria-label={isMuted || !isPlaying ? "Unmute background music" : "Mute background music"}
+        aria-label={isMuted ? "Unmute background music" : "Mute background music"}
         className="fixed bottom-12 left-4 lg:bottom-6 lg:left-6 z-30 flex items-center gap-2.5 sm:gap-3 bg-[#1C1D20]/95 backdrop-blur-md text-white pl-2 pr-3 sm:pl-2.5 sm:pr-4 py-1.5 sm:py-2 rounded-full border border-white/15 shadow-2xl cursor-pointer hover:border-[#455CE9] transition-colors"
       >
         <div
           className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-[#455CE9] shrink-0 ${
-            isPlaying && !isMuted ? "animate-globe" : ""
+            !isMuted ? "animate-globe" : ""
           }`}
         >
           <img
@@ -106,7 +136,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           <span className="absolute inset-0 m-auto w-2.5 h-2.5 rounded-full bg-[#1C1D20] border border-white/60" />
         </div>
         <span className="text-xs font-medium tracking-wide flex items-center gap-1.5">
-          {isPlaying && !isMuted ? (
+          {!isMuted ? (
             <>
               <Volume2 className="w-3.5 h-3.5 text-[#7C8FFF]" />
               <span>Sound On</span>
@@ -114,7 +144,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           ) : (
             <>
               <VolumeX className="w-3.5 h-3.5 text-white/60" />
-              <span>{isMuted ? "Muted" : "Play Audio"}</span>
+              <span>Muted</span>
             </>
           )}
         </span>
