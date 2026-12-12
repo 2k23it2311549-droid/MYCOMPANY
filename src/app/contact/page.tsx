@@ -5,7 +5,7 @@ import { ArrowDownLeft, CheckCircle2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import RoundedButton from "@/components/RoundedButton";
-import { PROFILE } from "@/data/portfolio";
+import { PROFILE, assetPath } from "@/data/portfolio";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -31,7 +31,7 @@ export default function ContactPage() {
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-white/20 shrink-0">
               <img
-                src="/images/mohit-portrait.jpg"
+                src={assetPath("/images/mohit-portrait.jpg")}
                 alt={PROFILE.name}
                 className="w-full h-full object-cover object-top"
               />
@@ -192,7 +192,7 @@ export default function ContactPage() {
 
             <div className="rounded-2xl overflow-hidden border border-white/15 bg-white/[0.04]">
               <img
-                src="/images/sm-industries.jpg"
+                src={assetPath("/images/sm-industries.jpg")}
                 alt={PROFILE.venture}
                 className="w-full h-40 object-cover"
               />

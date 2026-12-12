@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { assetPath } from "@/data/portfolio";
 
 interface AudioContextValue {
   isPlaying: boolean;
@@ -25,7 +26,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
-    const audio = new Audio("/audio/theme.mp3");
+    const audio = new Audio(assetPath("/audio/theme.mp3"));
     audio.loop = true;
     audio.volume = 0.55;
     audioRef.current = audio;
@@ -98,7 +99,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           }`}
         >
           <img
-            src="/images/mohit-portrait.jpg"
+            src={assetPath("/images/mohit-portrait.jpg")}
             alt="Mohit Disc"
             className="w-full h-full object-cover object-top"
           />

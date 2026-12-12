@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import RoundedButton from "@/components/RoundedButton";
 import { usePageTransition } from "@/components/TransitionContext";
-import { PROFILE } from "@/data/portfolio";
+import { PROFILE, assetPath } from "@/data/portfolio";
 
 export default function AboutPage() {
   const { navigate } = usePageTransition();
@@ -51,7 +51,7 @@ export default function AboutPage() {
           <div className="md:col-span-7">
             <div className="aspect-[4/4.2] max-w-md ml-auto rounded-2xl overflow-hidden bg-[#F3F4F6] border border-[rgba(28,29,32,0.08)]">
               <img
-                src="/images/mohit-portrait.jpg"
+                src={assetPath("/images/mohit-portrait.jpg")}
                 alt={PROFILE.name}
                 className="w-full h-full object-cover object-top"
               />

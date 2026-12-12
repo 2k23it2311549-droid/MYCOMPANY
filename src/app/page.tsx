@@ -16,6 +16,7 @@ import {
   PROJECTS,
   Project,
   SLIDER_HIGHLIGHTS,
+  assetPath,
 } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -177,7 +178,7 @@ export default function HomePage() {
         <div className="relative lg:absolute lg:inset-0 lg:pb-10 flex items-center lg:items-end justify-center pointer-events-none select-none overflow-hidden px-4 lg:px-0">
           <img
             ref={heroImgRef}
-            src="/images/mohit-hero.jpg"
+            src={assetPath("/images/mohit-hero.jpg")}
             alt={PROFILE.name}
             className="h-[52vh] sm:h-[60vh] lg:h-[88vh] w-auto object-contain object-bottom"
           />
@@ -208,7 +209,7 @@ export default function HomePage() {
               }`}
             >
               <img
-                src="/images/mohit-portrait.jpg"
+                src={assetPath("/images/mohit-portrait.jpg")}
                 alt="Mohit Disc Logo"
                 className="w-full h-full object-cover object-top"
               />

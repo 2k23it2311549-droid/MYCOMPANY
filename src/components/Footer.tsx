@@ -7,7 +7,7 @@ import { ArrowDownLeft } from "lucide-react";
 import Magnetic from "./Magnetic";
 import RoundedButton from "./RoundedButton";
 import { usePageTransition } from "./TransitionContext";
-import { PROFILE } from "@/data/portfolio";
+import { PROFILE, assetPath } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,7 +100,7 @@ export default function Footer() {
               <div className="flex items-center gap-4 md:gap-6">
                 <div className="w-14 h-14 md:w-20 md:h-20 rounded-full overflow-hidden border border-white/20 shrink-0 bg-[#2a2b2f]">
                   <img
-                    src="/images/mohit-portrait.jpg"
+                    src={assetPath("/images/mohit-portrait.jpg")}
                     alt={PROFILE.name}
                     className="w-full h-full object-cover object-top"
                   />
@@ -152,7 +152,7 @@ export default function Footer() {
           <div className="flex items-center gap-4 bg-white/[0.04] border border-white/15 rounded-2xl p-3.5 pr-5 max-w-md">
             <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/15">
               <img
-                src="/images/sm-industries.jpg"
+                src={assetPath("/images/sm-industries.jpg")}
                 alt={PROFILE.venture}
                 className="w-full h-full object-cover"
               />

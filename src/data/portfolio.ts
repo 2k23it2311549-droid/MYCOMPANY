@@ -1,3 +1,9 @@
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export function assetPath(path: string): string {
+  return `${BASE_PATH}${path}`;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -123,7 +129,7 @@ export const PROJECTS: Project[] = [
     year: "2026",
     color: "#1B1E28",
     accent: "#455CE9",
-    image: "/images/neurolens.jpg",
+    image: assetPath("/images/neurolens.jpg"),
     summary:
       "An AI-powered mental health monitoring platform capable of analyzing emotional states from facial expressions, voice input, and text conversations in real time.",
     highlights: [
@@ -144,7 +150,7 @@ export const PROJECTS: Project[] = [
     year: "2026",
     color: "#222429",
     accent: "#3B82F6",
-    image: "/images/resume-analyzer.jpg",
+    image: assetPath("/images/resume-analyzer.jpg"),
     summary:
       "A full-stack AI-powered Resume Analyzer that compares resumes against job descriptions to generate ATS compatibility scores and tailored improvement roadmaps.",
     highlights: [
@@ -172,7 +178,7 @@ export const PROJECTS: Project[] = [
     year: "2025",
     color: "#2E2724",
     accent: "#D97706",
-    image: "/images/jagriti-bricks.jpg",
+    image: assetPath("/images/jagriti-bricks.jpg"),
     summary:
       "A responsive commercial web platform for a construction materials company, paired with a custom-built admin dashboard for zero-code content management.",
     highlights: [
@@ -192,7 +198,7 @@ export const PROJECTS: Project[] = [
     year: "In Making",
     color: "#141517",
     accent: "#455CE9",
-    image: "/images/sm-industries.jpg",
+    image: assetPath("/images/sm-industries.jpg"),
     summary:
       "A founder-led technology venture in blueprint — S&M INDUSTRIES is my upcoming company focused on building practical AI products, intelligent automation, and scalable digital infrastructure.",
     highlights: [
@@ -211,7 +217,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "NeuroLens Pitch",
     detail: "Presented alongside IITs & NITs",
     bg: "#1B1E28",
-    image: "/images/neurolens.jpg",
+    image: assetPath("/images/neurolens.jpg"),
     dark: true,
   },
   {
@@ -219,7 +225,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "Vardhman Group",
     detail: "Trainee Developer Intern · Jan 2026",
     bg: "#1F232B",
-    image: "/images/vardhman-intern.jpg",
+    image: assetPath("/images/vardhman-intern.jpg"),
     dark: true,
   },
   {
@@ -227,7 +233,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "S&M INDUSTRIES",
     detail: "AI & Software Products in Blueprint",
     bg: "#1C1D20",
-    image: "/images/sm-industries.jpg",
+    image: assetPath("/images/sm-industries.jpg"),
     dark: true,
   },
   {
@@ -235,7 +241,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "260+ DSA Solved",
     detail: "100+ LeetCode · C++ & Python",
     bg: "#1C1D20",
-    image: "/images/dsa-leetcode.jpg",
+    image: assetPath("/images/dsa-leetcode.jpg"),
     dark: true,
   },
   {
@@ -243,7 +249,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "Jagriti Bricks",
     detail: "React + Custom Admin Dashboard",
     bg: "#2E2724",
-    image: "/images/jagriti-bricks.jpg",
+    image: assetPath("/images/jagriti-bricks.jpg"),
     dark: true,
   },
   {
@@ -251,7 +257,7 @@ export const SLIDER_HIGHLIGHTS = [
     title: "Gemini & LLMs",
     detail: "ATS Engine · Multimodal ML",
     bg: "#23252A",
-    image: "/images/resume-analyzer.jpg",
+    image: assetPath("/images/resume-analyzer.jpg"),
     dark: true,
   },
 ];
