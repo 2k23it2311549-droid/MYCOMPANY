@@ -37,19 +37,19 @@ export const PROFILE = {
       degree: "B.Tech — Information Technology",
       institution: "Pranveer Singh Institute of Technology, Kanpur",
       period: "2023 – 2027",
-      score: "CGPA: 6.69 / 10",
+      score: "CGPA: 7.0 / 10",
     },
     {
       degree: "Intermediate (Class XII)",
       institution: "Delhi Public School, Kanpur",
       period: "Completed",
-      score: "83.8%",
+      score: "85%",
     },
     {
       degree: "High School (Class X)",
       institution: "Delhi Public School, Kanpur",
       period: "Completed",
-      score: "85%",
+      score: "87%",
     },
   ],
   experience: [
