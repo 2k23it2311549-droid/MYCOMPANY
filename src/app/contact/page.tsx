@@ -16,10 +16,51 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (sending) return;
+
+    setSending(true);
+    setError("");
+
+    try {
+      const res = await fetch(
+        `https://formsubmit.co/ajax/${PROFILE.email}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: form.name,
+            email: form.email,
+            _replyto: form.email,
+            _subject: `Portfolio Inquiry from ${form.name}${
+              form.organization ? ` (${form.organization})` : ""
+            }`,
+            organization: form.organization || "Not specified",
+            message: form.message,
+            _template: "table",
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Failed to send");
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError(
+        `Could not send automatically. Please email ${PROFILE.email} directly.`
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -159,13 +200,17 @@ export default function ContactPage() {
                   </label>
                 </div>
 
+                {error && (
+                  <p className="pt-6 text-sm text-red-400">{error}</p>
+                )}
+
                 <div className="pt-10 flex justify-end">
                   <RoundedButton
                     type="submit"
                     backgroundColor="#334BD3"
                     className="w-36 h-36 md:w-44 md:h-44 bg-[#455CE9] border-none text-white text-base"
                   >
-                    Send it!
+                    {sending ? "Sending..." : "Send it!"}
                   </RoundedButton>
                 </div>
               </form>
