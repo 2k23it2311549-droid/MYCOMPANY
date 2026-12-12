@@ -24,6 +24,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [awaitingGesture, setAwaitingGesture] = useState(false);
   const userMutedRef = useRef(false);
 
   useEffect(() => {
@@ -34,10 +35,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     audio.muted = false;
 
     const removeUnlockListeners = () => {
-      window.removeEventListener("pointerdown", unlockOnGesture);
-      window.removeEventListener("touchstart", unlockOnGesture);
-      window.removeEventListener("click", unlockOnGesture);
-      window.removeEventListener("keydown", unlockOnGesture);
+      window.removeEventListener("pointerdown", unlockOnGesture, true);
+      window.removeEventListener("touchstart", unlockOnGesture, true);
+      window.removeEventListener("mousedown", unlockOnGesture, true);
+      window.removeEventListener("click", unlockOnGesture, true);
+      window.removeEventListener("keydown", unlockOnGesture, true);
     };
 
     const tryPlay = () => {
@@ -46,10 +48,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         .play()
         .then(() => {
           setIsPlaying(true);
+          setAwaitingGesture(false);
           removeUnlockListeners();
         })
         .catch(() => {
-          // Browser blocked unmuted autoplay; will unlock on first user interaction
+          setAwaitingGesture(true);
         });
     };
 
@@ -58,16 +61,18 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (audio.paused) {
         tryPlay();
       } else {
+        setAwaitingGesture(false);
         removeUnlockListeners();
       }
     };
 
     tryPlay();
 
-    window.addEventListener("pointerdown", unlockOnGesture);
-    window.addEventListener("touchstart", unlockOnGesture);
-    window.addEventListener("click", unlockOnGesture);
-    window.addEventListener("keydown", unlockOnGesture);
+    window.addEventListener("pointerdown", unlockOnGesture, true);
+    window.addEventListener("touchstart", unlockOnGesture, true);
+    window.addEventListener("mousedown", unlockOnGesture, true);
+    window.addEventListener("click", unlockOnGesture, true);
+    window.addEventListener("keydown", unlockOnGesture, true);
 
     return () => {
       removeUnlockListeners();
@@ -84,23 +89,29 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio.play().catch(() => {});
+      audio
+        .play()
+        .then(() => setAwaitingGesture(false))
+        .catch(() => {});
       return;
     }
 
     if (audio.paused) {
-      // If browser had blocked autoplay and user clicked the button, start playing unmuted
       userMutedRef.current = false;
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio.play().catch(() => {});
+      audio
+        .play()
+        .then(() => setAwaitingGesture(false))
+        .catch(() => {});
       return;
     }
 
     userMutedRef.current = true;
     audio.muted = true;
     setIsMuted(true);
+    setAwaitingGesture(false);
   };
 
   return (
@@ -139,7 +150,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           {!isMuted ? (
             <>
               <Volume2 className="w-3.5 h-3.5 text-[#7C8FFF]" />
-              <span>Sound On</span>
+              <span>{awaitingGesture ? "Tap anywhere · Sound On" : "Sound On"}</span>
             </>
           ) : (
             <>
