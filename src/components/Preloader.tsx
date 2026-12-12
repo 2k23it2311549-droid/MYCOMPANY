@@ -1,0 +1,113 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+
+const WORDS = [
+  "Hello",
+  "नमस्ते",
+  "Bonjour",
+  "Olá",
+  "やあ",
+  "Hallå",
+  "Guten tag",
+  "Hallo",
+];
+
+export default function Preloader() {
+  const [index, setIndex] = useState(0);
+  const [done, setDone] = useState(false);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+
+  useEffect(() => {
+    const hasPlayed = sessionStorage.getItem("mohit-preloader-played");
+    if (hasPlayed) {
+      setDone(true);
+      return;
+    }
+
+    setDimensions({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (done || dimensions.width === 0) return;
+
+    if (index < WORDS.length - 1) {
+      const timeout = setTimeout(
+        () => {
+          setIndex((prev) => prev + 1);
+        },
+        index === 0 ? 750 : 140
+      );
+      return () => clearTimeout(timeout);
+    } else {
+      const exitTimer = setTimeout(() => {
+        const container = containerRef.current;
+        const path = pathRef.current;
+        if (!container || !path) {
+          setDone(true);
+          return;
+        }
+
+        const { width, height } = dimensions;
+        const targetPath = `M0 0 L${width} 0 L${width} ${height} Q${width / 2} ${height} 0 ${height} L0 0`;
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            sessionStorage.setItem("mohit-preloader-played", "1");
+            setDone(true);
+          },
+        });
+
+        tl.to(container, {
+          yPercent: -100,
+          duration: 0.85,
+          ease: "power4.inOut",
+        });
+
+        tl.to(
+          path,
+          {
+            attr: { d: targetPath },
+            duration: 0.85,
+            ease: "power4.inOut",
+          },
+          0
+        );
+      }, 260);
+
+      return () => clearTimeout(exitTimer);
+    }
+  }, [index, done, dimensions]);
+
+  if (done || dimensions.width === 0) return null;
+
+  const { width, height } = dimensions;
+  const initialPath = `M0 0 L${width} 0 L${width} ${height} Q${width / 2} ${
+    height + 300
+  } 0 ${height} L0 0`;
+
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-[#141517] text-white pointer-events-none"
+    >
+      <div className="relative z-10 flex items-center gap-3 text-4xl md:text-5xl font-normal tracking-tight">
+        <span className="w-2.5 h-2.5 rounded-full bg-white inline-block" />
+        <span>{WORDS[index]}</span>
+      </div>
+      <svg className="absolute top-0 left-0 w-full h-[calc(100%+300px)] pointer-events-none">
+        <path
+          ref={pathRef}
+          d={initialPath}
+          fill="#141517"
+        />
+      </svg>
+    </div>
+  );
+}
