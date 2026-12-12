@@ -4,14 +4,19 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 const WORDS = [
-  "Hello",
   "नमस्ते",
-  "Bonjour",
-  "Olá",
-  "やあ",
-  "Hallå",
-  "Guten tag",
-  "Hallo",
+  "Hello",
+  "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
+  "નમસ્તે",
+  "নমস্কার",
+  "नमस्कार",
+  "வணக்கம்",
+  "నమస్కారం",
+  "ನಮಸ್ಕಾರ",
+  "നമസ്കാരം",
+  "ନମସ୍କାର",
+  "নমস্কাৰ",
+  "آداب",
 ];
 
 export default function Preloader() {
@@ -42,7 +47,7 @@ export default function Preloader() {
         () => {
           setIndex((prev) => prev + 1);
         },
-        index === 0 ? 750 : 140
+        index === 0 ? 600 : 120
       );
       return () => clearTimeout(timeout);
     } else {
