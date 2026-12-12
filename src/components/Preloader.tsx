@@ -17,6 +17,7 @@ const WORDS = [
   "ନମସ୍କାର",
   "নমস্কাৰ",
   "آداب",
+  "नमो नमः",
 ];
 
 export default function Preloader() {
@@ -84,7 +85,7 @@ export default function Preloader() {
           },
           0
         );
-      }, 260);
+      }, 550);
 
       return () => clearTimeout(exitTimer);
     }
@@ -97,13 +98,25 @@ export default function Preloader() {
     height + 300
   } 0 ${height} L0 0`;
 
+  const isLast = index === WORDS.length - 1;
+
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[999] flex items-center justify-center bg-[#141517] text-white pointer-events-none"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-[#141517] text-white pointer-events-none px-6 text-center"
     >
-      <div className="relative z-10 flex items-center gap-3 text-4xl md:text-5xl font-normal tracking-tight">
-        <span className="w-2.5 h-2.5 rounded-full bg-white inline-block" />
+      <div
+        className={`relative z-10 flex items-center gap-3 md:gap-4 tracking-tight transition-all duration-200 ${
+          isLast
+            ? "text-6xl sm:text-7xl md:text-9xl font-bold"
+            : "text-4xl md:text-5xl font-normal"
+        }`}
+      >
+        <span
+          className={`rounded-full bg-white inline-block shrink-0 ${
+            isLast ? "w-3.5 h-3.5 md:w-5 md:h-5" : "w-2.5 h-2.5"
+          }`}
+        />
         <span>{WORDS[index]}</span>
       </div>
       <svg className="absolute top-0 left-0 w-full h-[calc(100%+300px)] pointer-events-none">
