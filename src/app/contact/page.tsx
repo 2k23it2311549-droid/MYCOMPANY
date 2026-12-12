@@ -251,6 +251,27 @@ export default function ContactPage() {
               </div>
             </div>
 
+            <a
+              href="https://my2004.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-4 rounded-2xl border border-white/15 hover:border-red-500/60 transition-colors bg-white/[0.04] p-3.5"
+            >
+              <div className="w-20 h-20 rounded-xl overflow-hidden bg-white p-1.5 shrink-0">
+                <img
+                  src={assetPath("/images/portfolio-qr.png")}
+                  alt="Scan QR for my2004.vercel.app"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-red-400 mb-1">
+                  Scan Portfolio QR
+                </p>
+                <p className="text-xs text-white/85">my2004.vercel.app</p>
+              </div>
+            </a>
+
             <div>
               <p className="text-[11px] uppercase tracking-[0.18em] text-white/40 mb-3">
                 Venture &amp; Location

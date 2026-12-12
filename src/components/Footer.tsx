@@ -149,22 +149,45 @@ export default function Footer() {
             {PROFILE.email}
           </RoundedButton>
 
-          <div className="flex items-center gap-4 bg-white/[0.04] border border-white/15 rounded-2xl p-3.5 pr-5 max-w-md">
-            <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/15">
-              <img
-                src={assetPath("/images/sm-industries.jpg")}
-                alt={PROFILE.venture}
-                className="w-full h-full object-cover"
-              />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-4 bg-white/[0.04] border border-white/15 rounded-2xl p-3.5 pr-5 max-w-md">
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/15">
+                <img
+                  src={assetPath("/images/sm-industries.jpg")}
+                  alt={PROFILE.venture}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#7C8FFF] mb-1">
+                  {PROFILE.venture}
+                </p>
+                <p className="text-xs sm:text-sm text-white/85 italic leading-snug">
+                  &ldquo;{PROFILE.ventureQuote}&rdquo;
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#7C8FFF] mb-1">
-                {PROFILE.venture}
-              </p>
-              <p className="text-xs sm:text-sm text-white/85 italic leading-snug">
-                &ldquo;{PROFILE.ventureQuote}&rdquo;
-              </p>
-            </div>
+
+            <a
+              href="https://my2004.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 bg-white/[0.04] border border-white/15 hover:border-red-500/60 transition-colors rounded-2xl p-2.5 pr-4"
+            >
+              <div className="w-16 h-16 rounded-xl overflow-hidden bg-white p-1 shrink-0">
+                <img
+                  src={assetPath("/images/portfolio-qr.png")}
+                  alt="Scan QR for my2004.vercel.app"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-red-400">
+                  Scan &amp; Share
+                </p>
+                <p className="text-xs text-white/85 mt-0.5">my2004.vercel.app</p>
+              </div>
+            </a>
           </div>
         </div>
 
