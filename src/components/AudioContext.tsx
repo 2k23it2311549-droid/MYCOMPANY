@@ -10,6 +10,8 @@ interface AudioContextValue {
   toggleMute: () => void;
 }
 
+const TARGET_VOLUME = 0.55;
+
 const AudioContext = createContext<AudioContextValue>({
   isPlaying: true,
   isMuted: false,
@@ -22,56 +24,89 @@ export function useAudioPlayer() {
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeRafRef = useRef<number | null>(null);
+  const playInFlightRef = useRef(false);
+  const userMutedRef = useRef(false);
+
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
-  const userMutedRef = useRef(false);
+
+  const fadeVolume = (audio: HTMLAudioElement, to: number, onDone?: () => void) => {
+    if (fadeRafRef.current) cancelAnimationFrame(fadeRafRef.current);
+    const from = audio.volume;
+    const start = performance.now();
+    const duration = 380;
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      audio.volume = Math.max(0, Math.min(1, from + (to - from) * t));
+      if (t < 1) {
+        fadeRafRef.current = requestAnimationFrame(step);
+      } else {
+        fadeRafRef.current = null;
+        onDone?.();
+      }
+    };
+
+    fadeRafRef.current = requestAnimationFrame(step);
+  };
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.volume = 0.55;
+    audio.volume = 0;
     audio.muted = false;
 
     const removeUnlockListeners = () => {
       window.removeEventListener("pointerdown", unlockOnGesture, true);
-      window.removeEventListener("touchstart", unlockOnGesture, true);
-      window.removeEventListener("mousedown", unlockOnGesture, true);
-      window.removeEventListener("click", unlockOnGesture, true);
       window.removeEventListener("keydown", unlockOnGesture, true);
     };
 
-    const tryPlay = () => {
-      if (!audio || userMutedRef.current) return;
-      audio
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          removeUnlockListeners();
-        })
-        .catch(() => {
-          // Browser autoplay policy requires a user click/tap on first visit
-        });
+    const startPlayback = async () => {
+      if (!audio || userMutedRef.current || playInFlightRef.current) return;
+      if (!audio.paused) {
+        fadeVolume(audio, TARGET_VOLUME);
+        removeUnlockListeners();
+        return;
+      }
+
+      playInFlightRef.current = true;
+      try {
+        await audio.play();
+        setIsPlaying(true);
+        fadeVolume(audio, TARGET_VOLUME);
+        removeUnlockListeners();
+      } catch {
+        // Browser autoplay policy requires first user gesture; keep listeners active
+      } finally {
+        playInFlightRef.current = false;
+      }
     };
 
     const unlockOnGesture = () => {
       if (!audio || userMutedRef.current) return;
       if (audio.paused) {
-        tryPlay();
+        void startPlayback();
       } else {
         removeUnlockListeners();
       }
     };
 
-    tryPlay();
+    const onCanPlay = () => {
+      if (audio.paused && !userMutedRef.current) {
+        void startPlayback();
+      }
+    };
 
+    void startPlayback();
+    audio.addEventListener("canplay", onCanPlay);
     window.addEventListener("pointerdown", unlockOnGesture, true);
-    window.addEventListener("touchstart", unlockOnGesture, true);
-    window.addEventListener("mousedown", unlockOnGesture, true);
-    window.addEventListener("click", unlockOnGesture, true);
     window.addEventListener("keydown", unlockOnGesture, true);
 
     return () => {
+      if (fadeRafRef.current) cancelAnimationFrame(fadeRafRef.current);
+      audio.removeEventListener("canplay", onCanPlay);
       removeUnlockListeners();
       audio.pause();
     };
@@ -86,7 +121,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio.play().catch(() => {});
+      if (audio.paused && !playInFlightRef.current) {
+        playInFlightRef.current = true;
+        audio.volume = 0;
+        audio
+          .play()
+          .then(() => fadeVolume(audio, TARGET_VOLUME))
+          .catch(() => {})
+          .finally(() => {
+            playInFlightRef.current = false;
+          });
+      } else {
+        fadeVolume(audio, TARGET_VOLUME);
+      }
       return;
     }
 
@@ -95,13 +142,25 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.muted = false;
       setIsMuted(false);
       setIsPlaying(true);
-      audio.play().catch(() => {});
+      if (!playInFlightRef.current) {
+        playInFlightRef.current = true;
+        audio.volume = 0;
+        audio
+          .play()
+          .then(() => fadeVolume(audio, TARGET_VOLUME))
+          .catch(() => {})
+          .finally(() => {
+            playInFlightRef.current = false;
+          });
+      }
       return;
     }
 
     userMutedRef.current = true;
-    audio.muted = true;
     setIsMuted(true);
+    fadeVolume(audio, 0, () => {
+      audio.muted = true;
+    });
   };
 
   return (
@@ -111,7 +170,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       <audio
         ref={audioRef}
         src={assetPath("/audio/theme.mp3")}
-        autoPlay
         loop
         playsInline
         preload="auto"
